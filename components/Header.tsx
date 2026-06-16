@@ -3,13 +3,31 @@
 import { useState, useCallback } from 'react'
 import Link from 'next/link'
 
+const NAV_ITEMS: { label: string; category?: string }[] = [
+  { label: 'Tiền Điện Tử', category: 'Tất cả' },
+  { label: 'NFT', category: 'NFT' },
+  { label: 'DeFi', category: 'DeFi' },
+  { label: 'Sàn Giao Dịch' },
+  { label: 'Tin Tức' },
+]
+
 interface HeaderProps {
   search: string
   onSearch: (v: string) => void
+  activeCategory: string
+  onCategoryChange: (cat: string) => void
 }
 
-export default function Header({ search, onSearch }: HeaderProps) {
+export default function Header({ search, onSearch, activeCategory, onCategoryChange }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false)
+
+  function handleNavClick(item: typeof NAV_ITEMS[0]) {
+    if (item.category) {
+      onCategoryChange(item.category)
+      document.getElementById('coin-table')?.scrollIntoView({ behavior: 'smooth' })
+    }
+    setMenuOpen(false)
+  }
 
   return (
     <header className="sticky top-0 z-50 bg-[#0d1421] border-b border-gray-800">
@@ -27,14 +45,19 @@ export default function Header({ search, onSearch }: HeaderProps) {
 
         {/* Nav */}
         <nav className="hidden md:flex items-center gap-1 text-sm text-gray-300 ml-2">
-          {['Tiền Điện Tử', 'Sàn Giao Dịch', 'NFT', 'DeFi', 'Tin Tức'].map(item => (
-            <a
-              key={item}
-              href="#"
-              className="px-3 py-1.5 rounded-lg hover:bg-gray-800 hover:text-white transition-colors"
+          {NAV_ITEMS.map(item => (
+            <button
+              key={item.label}
+              onClick={() => handleNavClick(item)}
+              className={`px-3 py-1.5 rounded-lg transition-colors ${
+                item.category && activeCategory === item.category
+                  ? 'bg-gray-700 text-white'
+                  : 'hover:bg-gray-800 hover:text-white'
+              } ${!item.category ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+              title={!item.category ? 'Sắp ra mắt' : undefined}
             >
-              {item}
-            </a>
+              {item.label}
+            </button>
           ))}
         </nav>
 
@@ -74,10 +97,16 @@ export default function Header({ search, onSearch }: HeaderProps) {
       {/* Mobile nav */}
       {menuOpen && (
         <div className="md:hidden border-t border-gray-800 bg-[#0d1421] px-4 py-2">
-          {['Tiền Điện Tử', 'Sàn Giao Dịch', 'NFT', 'DeFi', 'Tin Tức'].map(item => (
-            <a key={item} href="#" className="block py-2 text-gray-300 hover:text-white text-sm">
-              {item}
-            </a>
+          {NAV_ITEMS.map(item => (
+            <button
+              key={item.label}
+              onClick={() => handleNavClick(item)}
+              className={`block w-full text-left py-2 text-sm transition-colors ${
+                item.category ? 'text-gray-300 hover:text-white' : 'text-gray-600 cursor-not-allowed'
+              }`}
+            >
+              {item.label}{!item.category && ' (sắp ra mắt)'}
+            </button>
           ))}
         </div>
       )}

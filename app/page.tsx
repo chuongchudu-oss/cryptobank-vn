@@ -14,7 +14,7 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-[#0b1120]">
       <MarketStats />
-      <Header search={search} onSearch={setSearch} />
+      <Header search={search} onSearch={setSearch} activeCategory={activeCategory} onCategoryChange={setActiveCategory} />
 
       <main className="max-w-[1400px] mx-auto px-4 py-6">
         {/* Hero */}
@@ -46,8 +46,8 @@ export default function Home() {
         </div>
 
         {/* Table card */}
-        <div className="bg-[#0d1421] rounded-2xl border border-gray-800 overflow-hidden">
-          <CoinTable search={search} />
+        <div id="coin-table" className="bg-[#0d1421] rounded-2xl border border-gray-800 overflow-hidden">
+          <CoinTable search={search} category={activeCategory} />
         </div>
 
         {/* Footer note */}

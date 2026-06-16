@@ -2,7 +2,7 @@
 
 import useSWR from 'swr'
 import Image from 'next/image'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Coin } from '@/lib/types'
 import { formatPrice, formatLargeNumber, formatSupply, formatPercent } from '@/lib/utils'
 import Sparkline from './Sparkline'
@@ -11,18 +11,22 @@ const fetcher = (url: string) => fetch(url).then(r => r.json())
 
 interface CoinTableProps {
   search: string
+  category: string
 }
 
 type SortKey = 'market_cap_rank' | 'current_price' | 'price_change_percentage_24h' | 'market_cap' | 'total_volume'
 type SortDir = 'asc' | 'desc'
 
-export default function CoinTable({ search }: CoinTableProps) {
+export default function CoinTable({ search, category }: CoinTableProps) {
   const [page, setPage] = useState(1)
   const [sortKey, setSortKey] = useState<SortKey>('market_cap_rank')
   const [sortDir, setSortDir] = useState<SortDir>('asc')
 
+  useEffect(() => { setPage(1) }, [category])
+
+  const categoryParam = category && category !== 'Tất cả' ? `&category=${encodeURIComponent(category)}` : ''
   const { data: coins, isLoading, error } = useSWR<Coin[]>(
-    `/api/coins?page=${page}&per_page=100`,
+    `/api/coins?page=${page}&per_page=100${categoryParam}`,
     fetcher,
     { refreshInterval: 60000, revalidateOnFocus: false }
   )
