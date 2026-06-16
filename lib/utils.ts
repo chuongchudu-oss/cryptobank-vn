@@ -38,6 +38,7 @@ export function formatSupply(num: number, symbol: string): string {
   return `${num.toFixed(0)} ${symbol.toUpperCase()}`
 }
 
-export function formatPercent(num: number): string {
+export function formatPercent(num: number | null | undefined): string {
+  if (num == null) return 'N/A'
   return `${num >= 0 ? '+' : ''}${num.toFixed(2)}%`
 }
